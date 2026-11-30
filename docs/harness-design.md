@@ -79,6 +79,19 @@ judge** — twice in one day it hallucinated a plug onto desk reflections.
 - **M5 sim2real exhibit** — train a small DP alignment policy in the twin,
   deploy on the real arm (the sim-*rehearsed* claim upgrades to full sim2real).
 
+### Field borrowings (microduck — see landscape-notes/microduck.md)
+
+- **M6 bus-owning daemon** — one resident process owns `/dev/ttyTHS1`
+  exclusively; the harness and any client talk to it over one JSON-RPC contract
+  (the `robotd` pattern). Removes concurrent-writer hazards for good.
+- **M7 health-gated deployment** — signed, versioned updates with automatic
+  rollback on unhealthy startup (the `updaterd` pattern); replaces bare rsync.
+- **M8 sim-as-same-code** — the pybullet twin runs the *same* task-loop code
+  with a different body, retiring the parallel SimExecutor path (the
+  `duck-sim` pattern).
+- **M9 open-problems page** — promote the incident log into a maintained
+  `docs/project/` section (design-decisions record alongside it).
+
 ## Backend contract
 
 Executors are interchangeable only when their **capability truth** travels with
