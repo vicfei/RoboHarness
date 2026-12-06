@@ -62,6 +62,12 @@ judge** — twice in one day it hallucinated a plug onto desk reflections.
   the jaw-contact model (contact primitives locked rather than retried blindly).
 - **M1.5 jaw-contact calibration** — finger segmentation + two-view pad-volume
   check + repeatable contact-current/z-offset identification; unlock contact.
+  2026-12-07: the SO-101 side of this adopts NI-RUA's approach — jaw angle to
+  opening width derived from the URDF and meshes, with the unit's measured
+  empty-close aperture as the zero point and a bounded hold squeeze instead of
+  pushing at the torque limit. Their development-unit values (empty close
+  4.2–5.1 mm, full open 136.1 mm, 0.08 rad squeeze at ~20 % load) are priors to
+  re-measure, not thresholds to import. Not yet ported.
 - **M1.6 second backend** — SO-100/101 state adapter now exists read-only; motion
   opens only after telemetry/FK/jaw gates are calibrated on that embodiment.
   2026-12-06: [so101-mjlab](landscape-notes/so101-mjlab.md) supplies a measured
@@ -70,6 +76,22 @@ judge** — twice in one day it hallucinated a plug onto desk reflections.
   `policy.onnx` reproduced grasp+lift 5/5 in the deploy-style sim loop on our
   rig. Borrowed sysid is a *prior, not a pass*: gates still require own-unit
   spot checks (per-unit servo variance is real).
+  2026-12-07: [NI-RUA](landscape-notes/ni-rua.md) is the closest public
+  overlap — a harness already operating a real SO-101 — and supplies two
+  things. Its STS3215 status-block read is ported into
+  `roboharness/executor/sts3215.py` and wired into `SOArmExecutor` (per-joint
+  load, voltage, temperature and current; offline tested, not yet read on our
+  unit). Its S0–S6 calibration acceptance thresholds are adopted as this
+  milestone's gate spec: camera intrinsics ≤ 1.0 px RMS, hand-eye ≤ 5 mm /
+  0.02 rad, table-height error ≤ 3 mm, joint zero offset ≤ 0.15 rad, and a
+  held-out touch-off within 5 mm on two points. Joint offsets are solved only
+  after the operator has confirmed the touch images. The calibration code
+  itself is not ported: it is tied
+  to their gateway and a camera rig, and porting it without an arm to validate
+  on would advertise work that is not verified.
+  AgenticRobot (formerly RobotAgent, this repo's ancestor) aimed at the same
+  agent-operates-SO-101 niche; it is kept as a reference implementation for
+  this backend rather than a separate product.
 - **M1.7 residual RL pilot** — optional skill plugin for the contact-depth gap:
   first system-identify jaw geometry from the 2026-11-14 evidence, then train a
   bounded residual policy in the twin, then run a harness-wrapped real A/B trial.
@@ -98,6 +120,19 @@ judge** — twice in one day it hallucinated a plug onto desk reflections.
 - **M9 open-problems page** — promote the incident log into a maintained
   `docs/project/` section (design-decisions record alongside it).
 
+### Field borrowings (NI-RUA — see landscape-notes/ni-rua.md)
+
+- **STS3215 status block** — registers 60..70 read as one 11-byte block per
+  joint. Landed 2026-12-07 in `roboharness/executor/sts3215.py`; a bus that
+  cannot serve the block reports no telemetry, one that serves it and fails
+  fuses.
+- **Read-only power-on check** — evaluate, then refuse to start rather than
+  fall back to a simulated arm. Voltage and temperature checks only for now.
+- **M6 must carry a heartbeat** — NI-RUA's worker holds position when its
+  owner's pipe closes but has no periodic lease, so a hung owner with an open
+  pipe goes unnoticed. The bus-owning daemon above is where that gap gets
+  closed on our side.
+
 ## Backend contract
 
 Executors are interchangeable only when their **capability truth** travels with
@@ -106,11 +141,13 @@ them (`roboharness.executor.backends`):
 | Backend | State read | Motion | FK clearance | Current telemetry |
 |---|---|---|---|---|
 | CreateBlock 5-DOF | yes | yes, task-gated | yes | yes |
-| SO-ARM100/101 | yes (LeRobot bus semantics) | **locked** | no shared model yet | no |
+| SO-ARM100/101 | yes (LeRobot bus semantics) | **locked** | no shared model yet | yes (STS3215 status block; offline tested) |
 
-SO-100/101 is therefore a read-only adapter today. Motion unlocks only after all
-three missing gates are calibrated for that embodiment: per-joint current
-telemetry, an FK/free-space clearance model, and a jaw-contact threshold with
+SO-100/101 is therefore a read-only adapter today. The STS3215 status-block
+read landed on 2026-12-07 (ported from NI-RUA, offline tested, not yet read on
+our unit), so one of the three gates has its read path. Motion unlocks only
+after all three are calibrated for that embodiment: current telemetry confirmed
+on our unit, an FK/free-space clearance model, and a jaw-contact threshold with
 visual evidence. A normalized 0–100 gripper value never implies `held`; object
 retention needs independent evidence.
 

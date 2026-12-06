@@ -20,7 +20,7 @@ benchmark codebase.
 > Status: **first fully-automatic closed-loop grasp completed on real hardware**
 > (scan → center → grasp → verify, 2026-11-14). The 2026-11-15 rerun hardened
 > free-space autonomy but exposed a missing jaw-contact model, so contact
-> primitives are locked until that calibration lands. 64/64 offline tests pass.
+> primitives are locked until that calibration lands. 83/83 offline tests pass.
 
 ## Why a harness (and not another VLA)
 
@@ -61,6 +61,7 @@ multi-embodiment breadth. This repo owns a different, underserved layer:
 | [Open-RUA/uni-robot-agent](https://github.com/Open-RUA/uni-robot-agent) | Unified robot-use agent runtime and integrations | Tiny resident harness that fits a 4GB Jetson and refuses unsafe motion |
 | [HexaFuture/HexaShell](https://github.com/HexaFuture/HexaShell) | 14 general tools + SAM 3 across four sim benchmarks | Honest single-arm bring-up and failure forensics, not leaderboard breadth |
 | [huggingface/lerobot](https://github.com/huggingface/lerobot) | Low-cost-arm data, teleoperation, imitation/VLA learning | Zero-training execution and verification stack rather than policy training |
+| [NerveInt/NI-RUA](https://github.com/NerveInt/NI-RUA) | Coding agents operating a real SO-101 over MCP, with preview-then-execute motion and an S0–S6 calibration wizard | The executor stays the authority: deterministic self-healing and a three-state verifier, safe whichever host is attached and without a person at the power switch. Its STS3215 telemetry read and calibration thresholds are borrowed (see [the landscape note](docs/landscape-notes/ni-rua.md)) |
 
 Full snapshot and interop path: [docs/landscape.md](docs/landscape.md).
 
@@ -83,7 +84,8 @@ visitors can compare approaches; several link back.
 | [YidaYang/embodify](https://github.com/YidaYang/embodify) | MCP server for robot skills | LIBERO/RoboDojo backends for any MCP host |
 
 Hardware ecosystem: the SO-100/101 read-only adapter here speaks Feetech
-STS3215 / [LeRobot](https://github.com/huggingface/lerobot) joint semantics —
+STS3215 / [LeRobot](https://github.com/huggingface/lerobot) joint semantics and
+reads the STS3215 status block (per-joint current, load, voltage, temperature) —
 built to give [SO-ARM100](https://github.com/TheRobotStudio/SO-ARM100) builders
 a safety-hardened execution option once that backend earns real-hardware
 evidence.
@@ -103,7 +105,7 @@ harness closed-loops → safety executor owns every motion → backends.**
 | Discipline gate | `TaskSpec` (per-step expect/check/on-fail), `GoalVerifier`, `MACRO_BAN`, human plan review | offline-tested |
 | Local harness | `ClosedLoopTask` observe→reason→act→verify loop · deterministic primitives · three-state HSV perception · multi-pose ray triangulation · evidence log | real-hw validated (grasp locked) |
 | Safety executor | Current spike fuse, contextual current+motion feedback, z-clearance tiers 30/70/90/120 mm, Cartesian postconditions, contact/low-pose locks, adaptive `prepare()` | real-hw validated |
-| Backends | CreateBlock active behind task gates; SO-100/101 state-read adapter with motion locked | capability matrix |
+| Backends | CreateBlock active behind task gates; SO-100/101 state + STS3215 telemetry adapter with motion locked | capability matrix |
 | Sim twin + runtimes | PyBullet rehearsal (vendor STL/URDF), SSH/Local code runners; residual RL stays a bounded optional plugin | working / planned |
 
 Four deterministic primitives anchor the loop:
@@ -118,8 +120,9 @@ amber = locked, dashed = planned).
 
 Swap executors, not code: `SSHCodeRunner` (laptop→arm link, validated) and
 `LocalCodeRunner` (harness resident on the Jetson) behind one interface. SO-100/101
-starts as a read-only LeRobot-bus adapter; its motion capability flag remains false
-until that embodiment passes the same safety evidence used here for CreateBlock.
+starts as a read-only LeRobot-bus adapter that also reads STS3215 telemetry; its
+motion capability flag remains false until that embodiment passes the same safety
+evidence used here for CreateBlock.
 
 ## Simulation twin
 
@@ -144,14 +147,14 @@ from `~/services/robotics/createblock-arm/sim`).
 | Arm | State read | Motion | Notes |
 |---|---|---|---|
 | CreateBlock 5-DOF (loborobot, CLB-S325 bus servos) | ✅ | ✅ with task gates | Active hardware backend; free-space autonomy validated, contact primitives locked pending jaw calibration |
-| SO-ARM100/101 (Feetech STS3215 via LeRobot semantics) | ✅ adapter | 🔒 locked | Joint/gripper state mapping is offline-tested; motion stays disabled until current telemetry, FK clearance, and jaw-contact gates are calibrated |
+| SO-ARM100/101 (Feetech STS3215 via LeRobot semantics) | ✅ adapter | 🔒 locked | Joint/gripper state mapping and the STS3215 telemetry read are offline-tested (telemetry read ported from NI-RUA, not yet read on our unit); motion stays disabled until telemetry is confirmed here and the FK-clearance and jaw-contact gates are calibrated |
 | Mainstream arms (xArm / ARX / …) | — | — | Roadmap; bring your own executor behind the same safety contract |
 
 ## Quickstart (offline, no hardware needed)
 
 ```bash
 pip install numpy opencv-python-headless
-python -m unittest discover -s tests -v   # 64/64 offline tests
+python -m unittest discover -s tests -v   # 83/83 offline tests
 ```
 
 ## Docs

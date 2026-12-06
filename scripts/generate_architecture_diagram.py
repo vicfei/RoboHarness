@@ -269,7 +269,7 @@ def main() -> int:
     rrect(d, [578, 820, 1082, 940], r=10, fill=BOX2, outline=(48, 66, 96), width=1)
     d.text((594, 832), "SO-ARM100/101  [adapter]", font=F_ITEM, fill=WHITE)
     d.text((594, 860), "Feetech STS3215, LeRobot semantics", font=F_BODY, fill=BODY)
-    d.text((594, 884), "state reads only", font=F_BODY, fill=BODY)
+    d.text((594, 884), "state + STS3215 telemetry reads", font=F_BODY, fill=BODY)
     pill(d, 594, 906, "motion locked pending calibration", AMBER)
 
     # G: runtimes
@@ -323,7 +323,7 @@ def main() -> int:
            "Every box maps to code in this repo: discipline.py | loop.py | primitives/ | perception/ | locate.py | executor/",
            font=F_BODY, fill=MUTED)
     d.text((28, 1068),
-           "64/64 offline tests | zero-training core | residual RL stays an optional, bounded plugin",
+           "83/83 offline tests | zero-training core | residual RL stays an optional, bounded plugin",
            font=F_BODY, fill=MUTED)
 
     img.save(str(args.out), quality=92)

@@ -1,4 +1,4 @@
-# Landscape & positioning (GitHub snapshot: 2026-11-15)
+# Landscape & positioning (GitHub snapshot: 2026-12-07)
 
 This repo is **not** the benchmark project
 [BinceQu/RoboHarness](https://github.com/BinceQu/RoboHarness). The names collide;
@@ -17,22 +17,26 @@ comparison factual and cites what each public README actually claims.
   model, so contact primitives are disabled rather than advertised as working.
 
 The neighboring projects below are stronger at benchmarks, model serving, and
-multi-embodiment breadth. None of their READMEs claims this repo's particular
-combination: cheap bus-servo hardware, a resident sub-GPU harness, and a safety
-executor written from real hardware incidents.
+multi-embodiment breadth. NI-RUA (added 2026-12-07) also runs a cheap bus-servo
+arm behind safety guards, so the claim is no longer that nobody does cheap
+hardware with guards. What stays this repo's own: the executor is the
+authority — deterministic self-healing and a three-state verifier rather than
+advice to the agent — it depends neither on which host is attached nor on a
+person at the power switch, and it stays resident on a 4 GB Jetson.
 
 ## Snapshot used for this page
 
 | Repository | Stars | Last push (UTC) |
 |---|---:|---|
-| [BinceQu/RoboHarness](https://github.com/BinceQu/RoboHarness) | 517 | 2026-11-05 |
-| [showlab/Show-Harness](https://github.com/showlab/Show-Harness) | 626 | 2026-11-06 |
-| [Open-RUA/uni-robot-agent](https://github.com/Open-RUA/uni-robot-agent) | 409 | 2026-11-11 |
-| [HexaFuture/HexaShell](https://github.com/HexaFuture/HexaShell) | 381 | 2026-11-03 |
-| [robot-agent-exploration/rax](https://github.com/robot-agent-exploration/rax) | 349 | 2026-10-24 |
-| [autonomous-ai/openharness](https://github.com/autonomous-ai/openharness) | 1,489 | 2026-11-15 |
-| [TheRobotStudio/SO-ARM100](https://github.com/TheRobotStudio/SO-ARM100) | 8,123 | 2026-10-06 |
-| [huggingface/lerobot](https://github.com/huggingface/lerobot) | 28,888 | 2026-11-15 |
+| [BinceQu/RoboHarness](https://github.com/BinceQu/RoboHarness) | 558 | 2026-12-02 |
+| [showlab/Show-Harness](https://github.com/showlab/Show-Harness) | 662 | 2026-11-23 |
+| [Open-RUA/uni-robot-agent](https://github.com/Open-RUA/uni-robot-agent) | 610 | 2026-12-06 |
+| [HexaFuture/HexaShell](https://github.com/HexaFuture/HexaShell) | 436 | 2026-12-04 |
+| [robot-agent-exploration/rax](https://github.com/robot-agent-exploration/rax) | 404 | 2026-10-24 |
+| [autonomous-ai/openharness](https://github.com/autonomous-ai/openharness) | 1,572 | 2026-12-06 |
+| [TheRobotStudio/SO-ARM100](https://github.com/TheRobotStudio/SO-ARM100) | 8,334 | 2026-11-20 |
+| [huggingface/lerobot](https://github.com/huggingface/lerobot) | 29,261 | 2026-12-06 |
+| [NerveInt/NI-RUA](https://github.com/NerveInt/NI-RUA) | 7 | 2026-12-05 |
 
 Numbers move; the qualitative comparison below is the durable part.
 
@@ -46,6 +50,7 @@ Numbers move; the qualitative comparison below is the durable part.
 | [HexaFuture/HexaShell](https://github.com/HexaFuture/HexaShell) | Task-agnostic 14-tool harness; SAM 3 + geometry; four simulation benchmarks and real dual-arm results | Strong general-tool benchmark competitor. This repo is not chasing benchmark breadth; it hardens one affordable arm end to end. |
 | [robot-agent-exploration/rax](https://github.com/robot-agent-exploration/rax) | Online exploration for robot agents; branch-per-environment harnesses and released real-robot session logs | Useful evidence/logging model. Its real hardware is Franka/RB-Y1 class, not $200 bus servos. |
 | [autonomous-ai/openharness](https://github.com/autonomous-ai/openharness) | General coding-agent command center spanning CAD, circuits, robots, games, music | Adjacent infrastructure, not a robot manipulation harness. |
+| [NerveInt/NI-RUA](https://github.com/NerveInt/NI-RUA) | Coding agents (Codex / Claude Code / OpenCode) operating a real SO-101 over MCP: preview-then-execute batch actions, 20 Hz motion guards, S0–S6 calibration wizard; ARX X5 and Franka simulation backends | Closest public overlap with the planned SO-100/101 motion backend — it already runs the same servo bus. Opposite philosophy (fat agent, thin harness; software-only E-STOP, no heartbeat). This repo keeps the executor authority. See [landscape-notes/ni-rua.md](landscape-notes/ni-rua.md). |
 
 ## Low-cost-arm ecosystem
 
@@ -55,6 +60,7 @@ Numbers move; the qualitative comparison below is the durable part.
 | [huggingface/lerobot](https://github.com/huggingface/lerobot) | Data/imitation/VLA ecosystem and SO-100/101 bus support; source of the state adapter contract. |
 | [AlexanderKoch-Koch/low_cost_robot](https://github.com/AlexanderKoch-Koch/low_cost_robot) | Ancestral low-cost arm project; useful hardware precedent. |
 | [IliaLarchenko/robot_MCP](https://github.com/IliaLarchenko/robot_MCP) | SO-ARM100 MCP server; possible remote-interface inspiration. |
+| [NerveInt/NI-RUA](https://github.com/NerveInt/NI-RUA) | Harness already operating a real SO-101; source of the ported STS3215 status-block read and of the adopted calibration gate thresholds. |
 
 ## Deliberate non-goals
 
@@ -71,4 +77,7 @@ Numbers move; the qualitative comparison below is the durable part.
    while this executor remains the safety authority.
 4. Use LeRobot's SO-100/101 bus semantics for the second hardware backend, but do
    not enable motion until current telemetry, FK clearance, and jaw-contact gates
-   exist for that embodiment.
+   exist for that embodiment. The telemetry read path landed on 2026-12-07
+   (offline tested, not yet read on our unit); the other two gates and the
+   thresholds that define all three are in [harness-design.md](harness-design.md)
+   under M1.5 and M1.6.

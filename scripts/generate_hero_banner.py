@@ -96,7 +96,9 @@ def render_twin(sim_dir: Path) -> np.ndarray:
     _, _, rgba, _, _ = pybullet.getCameraImage(
         w, h, view, proj, renderer=pybullet.ER_TINY_RENDERER)
     frame = cv2.cvtColor(
-        np.reshape(rgba, (h, w, 4))[:, :, :3], cv2.COLOR_RGB2BGR)
+        # Newer pybullet hands back the RGBA buffer as int32; cvtColor wants uint8.
+        np.reshape(np.asarray(rgba, dtype=np.uint8), (h, w, 4))[:, :, :3],
+        cv2.COLOR_RGB2BGR)
     cv2.putText(frame, "PyBullet twin", (18, 34),
                 cv2.FONT_HERSHEY_SIMPLEX, 0.62, (36, 194, 236), 2, cv2.LINE_AA)
     pybullet.removeBody(plug)
@@ -191,7 +193,7 @@ def main() -> int:
 
     px2 = cx
     px2 += pill(d, px2, 236, "real-hw validated", GREEN) + 12
-    px2 += pill(d, px2, 236, "64/64 offline tests", (150, 160, 175)) + 12
+    px2 += pill(d, px2, 236, "83/83 offline tests", (150, 160, 175)) + 12
     pill(d, px2, 236, "zero training", CYAN)
 
     d.text((cx, 292), "FOUR REAL INCIDENTS  ->  FOUR GATES",
