@@ -37,8 +37,10 @@ SO_ARM_BACKEND = BackendCapability(
     state_read=True,
     motion=False,
     fk_clearance=False,
-    current_telemetry=False,
-    hardware_validation="state adapter offline-tested; real motion intentionally locked",
+    current_telemetry=True,
+    hardware_validation="state + STS3215 telemetry adapter offline-tested (telemetry read "
+                        "ported from NI-RUA, not yet read on our unit); real motion "
+                        "intentionally locked",
 )
 
 BACKENDS = {
