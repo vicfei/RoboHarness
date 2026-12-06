@@ -64,6 +64,12 @@ judge** — twice in one day it hallucinated a plug onto desk reflections.
   check + repeatable contact-current/z-offset identification; unlock contact.
 - **M1.6 second backend** — SO-100/101 state adapter now exists read-only; motion
   opens only after telemetry/FK/jaw gates are calibrated on that embodiment.
+  2026-12-06: [so101-mjlab](landscape-notes/so101-mjlab.md) supplies a measured
+  prior for exactly these gates — STS3215 12V sysid (same servo model as ours),
+  tuned actuator params, and a 50 Hz deploy-loop reference; its shipped
+  `policy.onnx` reproduced grasp+lift 5/5 in the deploy-style sim loop on our
+  rig. Borrowed sysid is a *prior, not a pass*: gates still require own-unit
+  spot checks (per-unit servo variance is real).
 - **M1.7 residual RL pilot** — optional skill plugin for the contact-depth gap:
   first system-identify jaw geometry from the 2026-11-14 evidence, then train a
   bounded residual policy in the twin, then run a harness-wrapped real A/B trial.
