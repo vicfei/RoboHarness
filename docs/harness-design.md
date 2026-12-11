@@ -92,6 +92,13 @@ judge** — twice in one day it hallucinated a plug onto desk reflections.
   AgenticRobot (formerly RobotAgent, this repo's ancestor) aimed at the same
   agent-operates-SO-101 niche; it is kept as a reference implementation for
   this backend rather than a separate product.
+  2026-12-11: [PEAR](landscape-notes/pear.md) supplies a second public
+  reference for the SO-101 station gates — a commissioning gate that refuses
+  motion while configuration is incomplete, a 3 mm (median) / 6 mm (every
+  pose) accuracy acceptance, a 3.0 s control lease with a 0.1 s watchdog,
+  and honest gripper outcomes (`STOPPED_BEFORE_CLOSED` is never a confirmed
+  grasp). Its STS3215 telemetry is coarser than the ported 11-byte block
+  (Status bits every ~0.2 s), which keeps our read path the richer one.
 - **M1.7 residual RL pilot** — optional skill plugin for the contact-depth gap:
   first system-identify jaw geometry from the 2026-11-14 evidence, then train a
   bounded residual policy in the twin, then run a harness-wrapped real A/B trial.
@@ -132,6 +139,27 @@ judge** — twice in one day it hallucinated a plug onto desk reflections.
   owner's pipe closes but has no periodic lease, so a hung owner with an open
   pipe goes unnoticed. The bus-owning daemon above is where that gap gets
   closed on our side.
+
+### Field borrowings (PEAR — see landscape-notes/pear.md)
+
+- **Commissioning `???` gate** — motion is refused while any configuration
+  value is still a placeholder or a calibration is missing (their
+  `pear-station` refuse-to-move rule). Adopted as the M6/M7 vocabulary:
+  incomplete configuration is a hard precondition, not a warning.
+- **3 mm / 6 mm station acceptance** — the fingertip must stop within 3 mm
+  of its target at the median pose and 6 mm at every pose before a station
+  is trusted. A concrete, checkable number to sit beside NI-RUA's S0–S6
+  thresholds in the M1.6 gate spec.
+- **Lease 3.0 s + watchdog 0.1 s** — a second public data point for the M6
+  heartbeat design (NI-RUA has none): control connections carry a lease,
+  GUI presence a watchdog, and expiry means pause-and-hold, not free-run.
+- **`STOPPED_BEFORE_CLOSED`** — outcome naming that never overclaims a
+  grasp on a force-blind gripper. Vocabulary for our three-state verifier
+  on the SO-101 backend (their comment is explicit: the servo keeps
+  squeezing within its torque limit; stillness is not confirmation).
+- *Not borrowed*: their model intelligence and serving stack — out of scope
+  for this repo by the non-goals above; their five LMCache correctness
+  patches against v0.5.9 are recorded on the serving-ops side instead.
 
 ## Backend contract
 

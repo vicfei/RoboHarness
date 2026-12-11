@@ -62,6 +62,7 @@ multi-embodiment breadth. This repo owns a different, underserved layer:
 | [HexaFuture/HexaShell](https://github.com/HexaFuture/HexaShell) | 14 general tools + SAM 3 across four sim benchmarks | Honest single-arm bring-up and failure forensics, not leaderboard breadth |
 | [huggingface/lerobot](https://github.com/huggingface/lerobot) | Low-cost-arm data, teleoperation, imitation/VLA learning | Zero-training execution and verification stack rather than policy training |
 | [NerveInt/NI-RUA](https://github.com/NerveInt/NI-RUA) | Coding agents operating a real SO-101 over MCP, with preview-then-execute motion and an S0–S6 calibration wizard | The executor stays the authority: deterministic self-healing and a three-state verifier, safe whichever host is attached and without a person at the power switch. Its STS3215 telemetry read and calibration thresholds are borrowed (see [the landscape note](docs/landscape-notes/ni-rua.md)) |
+| [mit-han-lab/pear](https://github.com/mit-han-lab/pear) | Post-training engine that RL-trains an open 27B model in simulation to emit end-effector poses directly; SO-101 deployment station (their "without any harness" means no primitive layer, not no safety layer) | Same M6-class station problems, but for an arm whose intelligence is a 27B model; this repo is the authority layer for arms that have none. Real-robot evidence is YAM-only; SO-101 there is deployment code, not validated results (see [the landscape note](docs/landscape-notes/pear.md)) |
 
 Full snapshot and interop path: [docs/landscape.md](docs/landscape.md).
 
