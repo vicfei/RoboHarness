@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<meta name="color-scheme" content="dark">
+<title>RoboHarness 遥控</title>
+<link rel="stylesheet" href="style.css">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+</head>
+<body>
+<header id="topbar">
+  <div class="conn"><span id="conn-dot" class="dot off"></span><span id="conn-text">未连接</span></div>
+  <div class="badges">
+    <span id="state-badge" class="badge">—</span>
+    <span id="lease-badge" class="badge dim">无租约</span>
+    <span id="age-badge" class="badge dim">读数 —</span>
+  </div>
+  <button id="estop-btn" class="estop" type="button">急停</button>
+</header>
+
+<div id="pairing" class="overlay">
+  <div class="pair-card">
+    <h1>RoboHarness</h1>
+    <p>输入网关终端打印的 6 位配对码。</p>
+    <input id="pair-input" inputmode="numeric" maxlength="6" autocomplete="off"
+           placeholder="000000" aria-label="配对码">
+    <button id="pair-btn" type="button">配对</button>
+    <p id="pair-msg" class="pair-msg" role="alert"></p>
+  </div>
+</div>
+
+<main id="main" hidden>
+  <section class="card">
+    <h2>关节</h2>
+    <div class="row steps" id="joint-steps"></div>
+    <div id="joint-rows"></div>
+  </section>
+
+  <section class="card">
+    <h2>工具</h2>
+    <div class="tool-readout">
+      <div>x <b id="tool-x">—</b> mm</div>
+      <div>y <b id="tool-y">—</b> mm</div>
+      <div>z <b id="tool-z">—</b> mm</div>
+    </div>
+    <div class="row steps" id="tool-steps"></div>
+    <div class="dpad">
+      <div></div>
+      <button class="motion" data-tool="dy:-1" type="button">▲ y+</button>
+      <div></div>
+      <button class="motion" data-tool="dx:-1" type="button">◀ x+</button>
+      <button class="motion" data-tool="dz:1" type="button">▲ z+</button>
+      <button class="motion" data-tool="dx:1" type="button">x− ▶</button>
+      <div></div>
+      <button class="motion" data-tool="dy:1" type="button">▼ y−</button>
+      <div></div>
+      <button class="motion" data-tool="dz:-1" type="button">▼ z−</button>
+      <div></div>
+    </div>
+    <p class="hint" id="tool-hint"></p>
+  </section>
+
+  <section class="card">
+    <h2>夹爪</h2>
+    <div class="row">
+      <button class="motion wide" id="grip-open" type="button">张开</button>
+      <button class="motion wide" id="grip-close" type="button">闭合</button>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>命名位姿</h2>
+    <div id="pose-buttons" class="row wrap"></div>
+    <p class="hint" id="pose-hint">白名单留空：P1 真机确认高位观察姿后由服务端常量下发（§13-2）。</p>
+  </section>
+
+  <section class="card">
+    <h2>安全</h2>
+    <div class="row wrap">
+      <button id="prepare-btn" type="button">自检</button>
+      <button id="reset-btn" type="button">清除熔断</button>
+      <button id="estop-reset-btn" type="button">解除急停</button>
+      <button id="read-btn" type="button">读一次状态</button>
+    </div>
+    <div id="safety-note" class="note" hidden></div>
+  </section>
+
+  <section class="card">
+    <h2>能力矩阵</h2>
+    <div id="cap-matrix"></div>
+  </section>
+
+  <section class="card">
+    <h2>事件 <span class="dim" id="event-count"></span></h2>
+    <ul id="event-list" class="events"></ul>
+  </section>
+</main>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

@@ -20,7 +20,7 @@ benchmark codebase.
 > Status: **first fully-automatic closed-loop grasp completed on real hardware**
 > (scan → center → grasp → verify, 2026-11-14). The 2026-11-15 rerun hardened
 > free-space autonomy but exposed a missing jaw-contact model, so contact
-> primitives are locked until that calibration lands. 83/83 offline tests pass.
+> primitives are locked until that calibration lands. 148/148 offline tests pass.
 
 ## Why a harness (and not another VLA)
 
@@ -155,7 +155,7 @@ from `~/services/robotics/createblock-arm/sim`).
 
 ```bash
 pip install numpy opencv-python-headless
-python -m unittest discover -s tests -v   # 83/83 offline tests
+python -m unittest discover -s tests -v   # 148/148 offline tests
 ```
 
 ## Docs
@@ -165,6 +165,7 @@ python -m unittest discover -s tests -v   # 83/83 offline tests
 - [docs/landscape.md](docs/landscape.md) — GitHub landscape snapshot, naming collision, and interop path
 - [docs/residual-rl-plan.md](docs/residual-rl-plan.md) — planned M1.7 bounded residual-RL pilot; harness keeps actuation and verification authority
 - [docs/createblock-integration-log-zh.md](docs/createblock-integration-log-zh.md) — raw Chinese working log: full bring-up, incidents, adaptive autonomy, and the jaw-contact gap
+- [docs/web-pilot-design-zh.md](docs/web-pilot-design-zh.md) — web remote pilot (Chinese): the `roboharness.web/1` JSON-RPC contract, lease/heartbeat, single-flight supervisor, and the P0–P2 rollout; P0 shipped as `roboharness/gateway/` + `roboharness/web/static/`
 
 Supervisor/evidence pattern borrowed from the ORA line of work — credit where due.
 

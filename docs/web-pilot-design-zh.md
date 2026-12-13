@@ -155,6 +155,7 @@
 |---|---|---|
 | −32700 到 −32603 | JSON-RPC 标准码 | 解析、请求、方法、参数、内部错误 |
 | −32001 | `UNAUTHORIZED` | 没有有效会话（HTTP 401） |
+| −32000 | `PAIR_FAILED` | 配对码错误或来源被限速锁定（P0 实施补充；与 −32001 分开，避免误触发客户端的会话失效处理） |
 | −32002 | `FORBIDDEN_ORIGIN` | 来源校验不过（HTTP 403） |
 | −32010 | `LEASE_BUSY` | 租约被别人持有 |
 | −32011 | `NO_LEASE` | 没有租约或租约已过期 |
@@ -306,7 +307,7 @@ tests/test_gateway_*.py
 # 形态 A：WSL 里对着假执行器开发
 uv run --no-project python -m roboharness.gateway --executor fake
 # 形态 B：Windows PowerShell，用 Miniconda 的 python，真机
-$env:PYTHONPATH = '\\wsl.localhost\Ubuntu\home\chenfei'
+$env:PYTHONPATH = '\\wsl.localhost\Ubuntu\home\chenfei\roboharness'
 python -m roboharness.gateway --executor ssh --bind 0.0.0.0 --ssh-host <Nano 地址> --ssh-key <密钥路径>
 ```
 

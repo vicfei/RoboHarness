@@ -11,6 +11,14 @@ class UnsafeStateError(RuntimeError):
     """跨后端安全熔断：上层必须停任务并携带证据叫人/换策略。"""
 
 
+class PrecheckRefused(UnsafeStateError):
+    """运动发出之前的拒绝（撞限位、低于 clearance、参数越界等）。
+
+    web 试点（docs/web-pilot-design-zh.md §5.4-3）引入：网关靠它区分"拒绝"
+    （不改状态机）与"熔断"（进 HALTED）。子类化保证现有 except 兼容。
+    """
+
+
 class Executor(ABC):
     @abstractmethod
     def execute(self, primitive: Primitive) -> dict:

@@ -119,6 +119,10 @@ judge** — twice in one day it hallucinated a plug onto desk reflections.
 - **M6 bus-owning daemon** — one resident process owns `/dev/ttyTHS1`
   exclusively; the harness and any client talk to it over one JSON-RPC contract
   (the `robotd` pattern). Removes concurrent-writer hazards for good.
+  First slice shipped (2026-12-13): the [web pilot](web-pilot-design-zh.md)
+  delivers the JSON-RPC contract (`roboharness.web/1`), lease/heartbeat, and a
+  single-flight gateway supervisor over the existing executor; the resident
+  bus-owner itself stays in M6.
 - **M7 health-gated deployment** — signed, versioned updates with automatic
   rollback on unhealthy startup (the `updaterd` pattern); replaces bare rsync.
 - **M8 sim-as-same-code** — the pybullet twin runs the *same* task-loop code
