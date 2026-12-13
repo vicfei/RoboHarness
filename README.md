@@ -20,7 +20,7 @@ benchmark codebase.
 > Status: **first fully-automatic closed-loop grasp completed on real hardware**
 > (scan → center → grasp → verify, 2026-11-14). The 2026-11-15 rerun hardened
 > free-space autonomy but exposed a missing jaw-contact model, so contact
-> primitives are locked until that calibration lands. 148/148 offline tests pass.
+> primitives are locked until that calibration lands. 151/151 offline tests pass.
 
 ## Why a harness (and not another VLA)
 
@@ -155,7 +155,7 @@ from `~/services/robotics/createblock-arm/sim`).
 
 ```bash
 pip install numpy opencv-python-headless
-python -m unittest discover -s tests -v   # 148/148 offline tests
+python -m unittest discover -s tests -v   # 151/151 offline tests
 ```
 
 ## Docs

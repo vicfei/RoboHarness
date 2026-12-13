@@ -258,7 +258,7 @@
 
 ## 7. 日志
 
-- 每次网关运行写一个 JSONL 文件，默认在 `~/roboharness-runs/`。
+- 每次网关运行写一个 JSONL 文件，默认在 `~/roboharness-runs/`。Windows 形态下 `~` 解析到 `C:\Users\<用户>\roboharness-runs\`，pairing-code.txt 同目录（win11 12-13 实测；P1 启动说明须写明此路径差异）。
 - 三类记录：每个 RPC（方法、结果码、耗时、执行后的状态）、每次状态迁移（起止与原因）、每次新读数。
 - 拒绝与熔断记录执行器原话。配对码与 cookie 不落盘。
 

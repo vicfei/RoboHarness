@@ -19,6 +19,17 @@ class TestMethodTable(unittest.TestCase):
             self.assertTrue(needs_lease)
             self.assertEqual(states, ("READY",))
 
+    def test_lease_column_matches_contract_table(self):
+        # §4.3 表逐行核对（2026-12-13 win11 复核发现 prepare/reset 抄错后立的闸）
+        needs = {"state.read", "robot.prepare", "robot.reset",
+                 "motion.joint", "motion.tool_step", "motion.pose",
+                 "gripper.set", "estop", "estop.reset"}
+        for method, (lease_flag, _states) in METHOD_TABLE.items():
+            self.assertEqual(lease_flag, method in needs,
+                             "%s 租约列与 §4.3 表不符" % method)
+        self.assertEqual(needs, {m for m, (f, _s) in METHOD_TABLE.items() if f},
+                         "METHOD_TABLE 与 §4.3 需租约集合不一致")
+
     def test_locked_operations_absent(self):
         for banned in ("execute", "home", "move_contact_delta", "move_contact_approach",
                        "recover_low_pose", "set_damping"):

@@ -193,7 +193,7 @@ def main() -> int:
 
     px2 = cx
     px2 += pill(d, px2, 236, "real-hw validated", GREEN) + 12
-    px2 += pill(d, px2, 236, "148/148 offline tests", (150, 160, 175)) + 12
+    px2 += pill(d, px2, 236, "151/151 offline tests", (150, 160, 175)) + 12
     pill(d, px2, 236, "zero training", CYAN)
 
     d.text((cx, 292), "FOUR REAL INCIDENTS  ->  FOUR GATES",

@@ -323,7 +323,7 @@ def main() -> int:
            "Every box maps to code in this repo: discipline.py | loop.py | primitives/ | perception/ | locate.py | executor/",
            font=F_BODY, fill=MUTED)
     d.text((28, 1068),
-           "148/148 offline tests | zero-training core | residual RL stays an optional, bounded plugin",
+           "151/151 offline tests | zero-training core | residual RL stays an optional, bounded plugin",
            font=F_BODY, fill=MUTED)
 
     img.save(str(args.out), quality=92)

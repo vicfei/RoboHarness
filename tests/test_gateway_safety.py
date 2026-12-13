@@ -57,6 +57,31 @@ class TestStateMachine(unittest.TestCase):
             sup.dispatch("op", "motion.joint", {"name": "joint1", "rad": 0.05})
         self.assertEqual(cm.exception.code, E_NO_LEASE)
 
+    def test_prepare_requires_lease(self):
+        # 2026-12-13 win11 复核发现：prepare 曾漏租约检查，与 §4.3 表不符
+        sup, _, _ = make_sup()
+        with self.assertRaises(RpcError) as cm:
+            sup.dispatch("op", "robot.prepare", {})
+        self.assertEqual(cm.exception.code, E_NO_LEASE)
+        self.assertEqual(sup.status_snapshot()["state"], "UNPREPARED")
+        sup.dispatch("op", "lease.acquire", {})
+        sup.dispatch("op", "robot.prepare", {})
+        self.assertEqual(sup.status_snapshot()["state"], "READY")
+
+    def test_reset_requires_lease(self):
+        sup, executor, _ = ready_sup()
+        executor.inject_fault(UnsafeStateError("熔断"), "set_joint")
+        with self.assertRaises(RpcError):
+            sup.dispatch("op", "motion.joint", {"name": "joint1", "rad": 0.10})
+        sup.dispatch("op", "lease.release", {})
+        with self.assertRaises(RpcError) as cm:
+            sup.dispatch("op", "robot.reset", {})
+        self.assertEqual(cm.exception.code, E_NO_LEASE)
+        self.assertEqual(sup.status_snapshot()["state"], "HALTED")
+        sup.dispatch("op", "lease.acquire", {})
+        sup.dispatch("op", "robot.reset", {})
+        self.assertEqual(sup.status_snapshot()["state"], "READY")
+
 
 class TestRefusalVsFusing(unittest.TestCase):
     def test_precheck_refused_keeps_ready(self):
